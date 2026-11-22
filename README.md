@@ -20,12 +20,13 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 | BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace |
 | Auxilaryfunction 3.1.1 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
 | Multifunction 4.0.8 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
-| MoreMegaStructure 2.0.3 | Interstellar assembly statistics no longer drop a tick of all statistics |
+| MoreMegaStructure 2.0.4 | Interstellar assembly statistics no longer drop a tick of all statistics |
 | DSPAllPlanetInfo 1.1.14 | Stars no longer stay fully revealed after a panel error |
 | DSPBigInventory 1.0.8 | Loading never deletes items; cells keep their place; research upgrades work again |
 | MassRecipePaste 1.1.3 | No error from messages shown outside a loaded game |
 | LSTM 0.9.6 | Traffic log station filters pick the right side; removed or rebuilt stations no longer break the log window |
 | DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most |
+| Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
 
 ## UXAssist 1.6.3
 
@@ -67,7 +68,7 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 - Recipe changes are applied again whenever the replicator opens.
 - Bulk foundation adds the removed plants to your vegetation collection.
 
-## MoreMegaStructure 2.0.3
+## MoreMegaStructure 2.0.4
 
 - Interstellar assembly statistics are calculated inside the game's own statistics update. Before, the mod skipped that update for a tick, and the rest of the statistics for that tick were lost.
 - A star whose megastructure is no longer an interstellar assembly stops showing its old production speeds.
@@ -98,11 +99,17 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 - Adding a recipe "to head" no longer counts on items the tasks behind it will make later. The new head task used to wait for those items forever and the queue stopped.
 - MAX adds the real most, up to 99999 batches: the number BUG_UIFix shows above the craft button. When the game showed ">999" it added 1000.
 
+## Rebind Build Bar 1.0.7
+
+- Build bar slots are no longer emptied by rotating the camera. "Clear Build Bar item" uses the middle mouse button, the same button that rotates the camera, so letting go of it with the cursor over the bar emptied that slot for good. Now a slot is cleared only by a middle click on it: pressed and released on the same slot without moving the mouse.
+- Slots emptied this way before stay empty: put the item back with the reassign key (Ctrl by default) and a click on the slot, or use the bar's reset button.
+
 ## Licences
 
 BUG_ModsPatch is MIT licensed. It contains no code, DLLs, images or other files of the mods it fixes. Each fix is a Harmony patch that runs while the game runs; where a fix replaces a method, the replacement is written for this mod. The fixed mods stay under their own terms:
 
 - UXAssist (Soar Qin), LaserClearing, BuildToolOpt and MassRecipePaste (starfi5h): MIT
+- Rebind Build Bar (kremnev8): no licence in its Thunderstore package; nothing of it is included, it is only patched at runtime
 - PlanetFinder and LSTM (hetima): Unlicense
 - Auxilaryfunction and Multifunction (blacksnipebiu), MoreMegaStructure (jinxOAO), DSPAllPlanetInfo, DSPBigInventory and DSPReplicatorPlus (appuns): no licence published; nothing of them is included, they are only patched at runtime
 

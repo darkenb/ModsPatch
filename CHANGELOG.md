@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- New: Rebind Build Bar 1.0.7 fix. Rotating the camera with the middle mouse button no longer empties the build bar slot under the cursor; a slot is cleared only by a middle click on it.
+- MoreMegaStructure fixes now target 2.0.4 (its statistics code is unchanged, so the same fixes still apply).
+
 ## 1.0.3
 
 - New: DSPReplicatorPlus 0.0.3 fix. Adding a recipe "to head" no longer counts on items the tasks behind it will make later; the new head used to wait for them forever and the queue stopped.
