@@ -6,15 +6,15 @@ using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.4.0")]
-[assembly: AssemblyFileVersion("1.0.4.0")]
-[assembly: AssemblyInformationalVersion("1.0.4")]
+[assembly: AssemblyVersion("1.0.5.0")]
+[assembly: AssemblyFileVersion("1.0.5.0")]
+[assembly: AssemblyInformationalVersion("1.0.5")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, and only when that mod is installed.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.4")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.5")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -35,7 +35,7 @@ namespace ModsPatch
 
         internal static readonly Module[] Modules =
         {
-            new Module("UXAssist", UXAssistFixes.Target, "1.6.3", UXAssistFixes.AlreadyFixed, typeof(UXAssistFixes)),
+            new Module("UXAssist", UXAssistFixes.Target, "1.6.4", UXAssistFixes.AlreadyFixed, typeof(UXAssistFixes)),
             new Module("LaserClearing", LaserClearingFixes.Target, "1.0.8", LaserClearingFixes.AlreadyFixed, typeof(LaserClearingFixes)),
             new Module("PlanetFinder", PlanetFinderFixes.Target, "1.3.2", PlanetFinderFixes.AlreadyFixed, typeof(PlanetFinderFixes)),
             new Module("BuildToolOpt", BuildToolOptFixes.Target, "1.2.0", BuildToolOptFixes.AlreadyFixed, typeof(BuildToolOptFixes)),
@@ -54,6 +54,8 @@ namespace ModsPatch
         {
             Log = Logger;
             foreach (var module in Modules) module.Apply();
+            try { GameTweaks.Apply(Config); }
+            catch (Exception e) { Log.LogError("Game tweaks could not be patched; the game runs as it is. " + e); }
         }
     }
 

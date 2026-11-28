@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5
+
+- New: auto replenish (the arrow button on drone, ship and bot slots) is on for every logistics station and distributor: new, copied and loaded. Only the planet you are on is filled, one building after another. Switch: `[Game] AutoReplenishOn`.
+- New: a copied distributor placed on a depot that holds items picks its item from the depot instead of keeping the copied one. Switch: `[Game] DistributorItemFromDepot`.
+- New: copy/paste button on control panel rows of stations, distributors and advanced mining machines: copies settings, item slots and filters onto other buildings of the same type, one by one; right click on any of these buttons cancels the copy. Switch: `[Game] ControlPanelCopyPaste`.
+- UXAssist fixes now target 1.6.4 (the code they fix is unchanged, so the same fixes still apply).
+
 ## 1.0.4
 
 - New: Rebind Build Bar 1.0.7 fix. Rotating the camera with the middle mouse button no longer empties the build bar slot under the cursor; a slot is cleared only by a middle click on it.
