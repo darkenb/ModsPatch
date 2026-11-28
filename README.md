@@ -4,7 +4,7 @@ Fixes for other mods, applied while the game runs. No mod file is changed: remov
 
 Each mod is patched separately and only when it is installed. The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found. If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
 
-This mod mostly applies fixes. It contains no files of the mods it fixes; it does not replace or install them. It also has three small changes to the game itself, each with its own switch (see "Game" below).
+This mod only applies fixes. It adds no features of its own and contains no files of the mods it fixes; it does not replace or install them.
 
 ## Works without the fixed mods
 
@@ -27,14 +27,6 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 | LSTM 0.9.6 | Traffic log station filters pick the right side; removed or rebuilt stations no longer break the log window |
 | DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most |
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
-
-## Game
-
-All three are on by default and can be switched off in the config file `bug.dsp.modspatch.cfg`, section `[Game]`.
-
-- `AutoReplenishOn`: the arrow button (auto replenish) on the drone, ship and bot slots of every logistics station and distributor is turned on, for new, copied and loaded buildings. Only the planet you are on is filled from your inventory: its stations and distributors are topped up one after another (one every 6 ticks, about 10 a second), so drones, ships and bots you pick up later still reach every building without opening it. Buildings on other planets are not filled, also not when their window is opened from a station list. Switching one off by hand lasts until the save is loaded again.
-- `DistributorItemFromDepot`: a copied distributor (copy, blueprint) placed on a depot that already holds items picks its item from the depot, as a newly built one does, instead of keeping the copied item. If the depot is empty or already holds the copied item, the copied item stays.
-- `ControlPanelCopyPaste`: in the control panel (logistics lists), every station, distributor and advanced mining machine row gets a copy/paste button left of its own two (orbital collectors get none). Click it to copy that building's settings, item slots and filters, then click the button of other buildings of the same type to paste onto them one by one; right-click any copy/paste button (or click the copied row again) to cancel the copy, Shift+click to copy another one. Pasting onto another building type is refused. A slot that still holds stock of another item keeps its item (changing it would move that stock into your inventory); the popup says how many were kept.
 
 ## UXAssist 1.6.4
 

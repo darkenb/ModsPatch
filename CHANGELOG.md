@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Auto replenish, distributor item from depot and control panel copy/paste moved to [BUG_BasicModPack](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BasicModPack/) 1.2.0: they are new features, not fixes, so this mod only applies fixes again. Switch them on or off in the BasicModPack panel (Ctrl+Shift+B); the `[Game]` section of `bug.dsp.modspatch.cfg` is no longer read.
+
 ## 1.0.5
 
 - New: auto replenish (the arrow button on drone, ship and bot slots) is on for every logistics station and distributor: new, copied and loaded. Only the planet you are on is filled, one building after another. Switch: `[Game] AutoReplenishOn`.
