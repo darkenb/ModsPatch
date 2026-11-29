@@ -17,7 +17,7 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 | UXAssist 1.6.4 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
 | LaserClearing 1.0.8 | Lasers with a full inventory, energy use, double targeting, drops, vegetation collection; null error |
 | PlanetFinder 1.3.2 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
-| BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace |
+| BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace; blueprint building swapper |
 | Auxilaryfunction 3.1.1 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
 | Multifunction 4.0.8 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
 | MoreMegaStructure 2.0.4 | Interstellar assembly statistics no longer drop a tick of all statistics |
@@ -27,6 +27,8 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 | LSTM 0.9.6 | Traffic log station filters pick the right side; removed or rebuilt stations no longer break the log window |
 | DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most |
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
+| GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
+| BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
 
 ## UXAssist 1.6.4
 
@@ -53,6 +55,7 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 - Replacing a station keeps the drones, ships and warpers already in it and refunds only the real excess (ships capped at 64, like the game).
 - If a station replace fails, later dismantles still refund their items.
 - No error when many buildings overlap the station being replaced.
+- When used with CommonAPI without BlueprintTweaks, the blueprint inspector building picker gets the same family-swap and one-way upgrade fix as BlueprintTweaks below.
 
 ## Auxilaryfunction 3.1.1
 
@@ -104,11 +107,21 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 - Build bar slots are no longer emptied by rotating the camera. "Clear Build Bar item" uses the middle mouse button, the same button that rotates the camera, so letting go of it with the cursor over the bar emptied that slot for good. Now a slot is cleared only by a middle click on it: pressed and released on the same slot without moving the mouse.
 - Slots emptied this way before stay empty: put the item back with the reassign key (Ctrl by default) and a click on the slot, or use the bar's reset button.
 
+## GenesisBook 3.2.3
+
+- Re-composing Assemblers (`2318`) and Negentropy Smelters (`2319`) can now be downgraded with the game's downgrade tool (single and area cursor, built entities and unbuilt ghosts). Each downgrades back to the tier-1 specialized facility matching its current recipe (`2303`/`2304`/`2305` for assemblers, `2302`/`6230`/`2315` for smelters, or the base facility when no recipe is set). A `2318` running a recipe from a different-footprint building (Chemical, Refine, Particle or Research) is left untouched.
+
+## BlueprintTweaks 1.6.13
+
+- Clicking a building icon in the blueprint inspector previously checked only `candidate.Upgrades.Contains(clickedId)`, which hid one-way upgrade targets (such as GenesisBook's `2303 → 2318` and `2302 → 2319`) and prevented swapping template blueprints between same-footprint parallel facilities. It now offers symmetric upgrade links and same-footprint families (assemblers, smelters, chemical plants, GenesisBook mega assemblers, storage tanks, Mk.II/quantum storages, artificial stars). Compatible recipes are kept; recipes that cannot run in the new building are cleared cleanly.
+
 ## Licences
 
 BUG_ModsPatch is MIT licensed. It contains no code, DLLs, images or other files of the mods it fixes. Each fix is a Harmony patch that runs while the game runs; where a fix replaces a method, the replacement is written for this mod. The fixed mods stay under their own terms:
 
 - UXAssist (Soar Qin), LaserClearing, BuildToolOpt and MassRecipePaste (starfi5h): MIT
+- BlueprintTweaks (kremnev8): MIT
+- GenesisBook / ProjectGenesis (Awbugl / HiddenCirno): GPL-3.0-only with additional terms (nothing of it is included; only game upgrade methods are patched at runtime when it is installed)
 - Rebind Build Bar (kremnev8): no licence in its Thunderstore package; nothing of it is included, it is only patched at runtime
 - PlanetFinder and LSTM (hetima): Unlicense
 - Auxilaryfunction and Multifunction (blacksnipebiu), MoreMegaStructure (jinxOAO), DSPAllPlanetInfo, DSPBigInventory and DSPReplicatorPlus (appuns): no licence published; nothing of them is included, they are only patched at runtime

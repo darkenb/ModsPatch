@@ -6,15 +6,15 @@ using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.6.0")]
-[assembly: AssemblyFileVersion("1.0.6.0")]
-[assembly: AssemblyInformationalVersion("1.0.6")]
+[assembly: AssemblyVersion("1.0.7.0")]
+[assembly: AssemblyFileVersion("1.0.7.0")]
+[assembly: AssemblyInformationalVersion("1.0.7")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, and only when that mod is installed.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.6")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.7")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -28,6 +28,8 @@ namespace ModsPatch
     [BepInDependency(LSTMFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(ReplicatorPlusFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(RebindBuildBarFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(GenesisBookFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(BlueprintTweaksFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.modspatch";
@@ -48,6 +50,8 @@ namespace ModsPatch
             new Module("LSTM", LSTMFixes.Target, "0.9.6", LSTMFixes.AlreadyFixed, typeof(LSTMFixes)),
             new Module("ReplicatorPlus", ReplicatorPlusFixes.Target, "0.0.3", ReplicatorPlusFixes.AlreadyFixed, typeof(ReplicatorPlusFixes)),
             new Module("RebindBuildBar", RebindBuildBarFixes.Target, "1.0.7", RebindBuildBarFixes.AlreadyFixed, typeof(RebindBuildBarFixes)),
+            new Module("GenesisBook", GenesisBookFixes.Target, "3.2.3", GenesisBookFixes.AlreadyFixed, typeof(GenesisBookFixes)),
+            new Module("BlueprintTweaks", BlueprintTweaksFixes.Target, "1.6.13", BlueprintTweaksFixes.AlreadyFixed, typeof(BlueprintTweaksFixes)),
         };
 
         void Awake()

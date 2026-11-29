@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7
+
+- New: **GenesisBook 3.2.3** fix. Re-composing Assemblers (`2318`) and Negentropy Smelters (`2319`) can now be downgraded with the game's downgrade tool (single and area cursor, entities and prebuilds) back to the tier-1 specialized facility matching their current recipe (`2303`/`2304`/`2305` or `2302`/`6230`/`2315`, or the base facility when no recipe is set). A `2318` running a recipe from a different-footprint building (Chemical, Refine, Particle, Research) is left untouched.
+- New: **BlueprintTweaks 1.6.13** fix (and the matching picker in **BuildToolOpt 1.2.0** when used without BlueprintTweaks). Clicking a building icon in the blueprint inspector now accepts symmetric upgrade links and same-footprint building families (assemblers, smelters, chemical plants, GenesisBook mega assemblers, storage tanks, Mk.II/quantum storages, artificial stars), so recipe-less template blueprints can swap freely between alternative facilities; compatible recipes are kept and incompatible recipes are cleared cleanly.
+
 ## 1.0.6
 
 - Auto replenish, distributor item from depot and control panel copy/paste moved to [BUG_BasicModPack](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BasicModPack/) 1.2.0: they are new features, not fixes, so this mod only applies fixes again. Switch them on or off in the BasicModPack panel (Ctrl+Shift+B); the `[Game]` section of `bug.dsp.modspatch.cfg` is no longer read.

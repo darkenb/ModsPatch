@@ -126,5 +126,13 @@ namespace ModsPatch
             excess = (int)Math.Min(int.MaxValue, total - kept);
             return kept;
         }
+
+        // Same blueprint-inspector building picker fix when BuildToolOpt's CommonAPI compat plugin runs without BlueprintTweaks.
+        [HarmonyPrefix, HarmonyPatch(typeof(UIBlueprintComponentItem_Patch), nameof(UIBlueprintComponentItem_Patch.GetAction))]
+        static bool BlueprintComponentAction(UIBlueprintInspector inspector, ref Action<int> __result)
+        {
+            __result = BlueprintBuildingSwap.CreateAction(inspector);
+            return false;
+        }
     }
 }
