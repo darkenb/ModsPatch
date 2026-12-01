@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- New: **Unlimited Planetary Shield** (always active). Removes the 80-building per-planet maximum count limit on Planetary Shield Generators for both manual placement and blueprint paste, and changes the placement cursor counter from `{count} / 80` to `{count} / ∞`. When more than 80 generators are built on a planet, `PlanetATField.UpdateGeneratorMatrix` selects up to 80 powered, spatially spread-out representatives (cached until generators change) so shield coverage and rendering stay within the shader's 80-slot uniform array while remaining compatible with GalacticScale's shield reach scaling.
+
 ## 1.0.7
 
 - New: **GenesisBook 3.2.3** fix. Re-composing Assemblers (`2318`) and Negentropy Smelters (`2319`) can now be downgraded with the game's downgrade tool (single and area cursor, entities and prebuilds) back to the tier-1 specialized facility matching their current recipe (`2303`/`2304`/`2305` or `2302`/`6230`/`2315`, or the base facility when no recipe is set). A `2318` running a recipe from a different-footprint building (Chemical, Refine, Particle, Research) is left untouched.

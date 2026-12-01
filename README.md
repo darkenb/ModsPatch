@@ -4,16 +4,17 @@ Fixes for other mods, applied while the game runs. No mod file is changed: remov
 
 Each mod is patched separately and only when it is installed. The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found. If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
 
-This mod only applies fixes. It adds no features of its own and contains no files of the mods it fixes; it does not replace or install them.
+This mod contains no files of the mods it fixes; it does not replace or install them. It also includes always-active game patches listed below.
 
 ## Works without the fixed mods
 
-Each fix works as a patch on its own mod only; you do not need all of these mods. Install BUG_ModsPatch with any of them, all of them or none: the fixes for each installed mod are applied to that mod, the others are skipped, and the log shows each mod as patched, skipped or not installed. Nothing in your game or saves changes for a mod you do not have.
+Each mod fix works as a patch on its own mod only; you do not need all of these mods. Install BUG_ModsPatch with any of them, all of them or none: the fixes for each installed mod are applied to that mod, the others are skipped, and the log shows each mod as patched, skipped or not installed. Nothing in your game or saves changes for a mod you do not have. Always-active game patches apply directly to the game.
 
 ## At a glance
 
-| Mod (version) | What is fixed |
+| Mod (version) | What is fixed / changed |
 |---|---|
+| Game (always active) | Unlimited Planetary Shield Generators per planet (removes the 80-building cap) |
 | UXAssist 1.6.4 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
 | LaserClearing 1.0.8 | Lasers with a full inventory, energy use, double targeting, drops, vegetation collection; null error |
 | PlanetFinder 1.3.2 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
@@ -29,6 +30,12 @@ Each fix works as a patch on its own mod only; you do not need all of these mods
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
 | GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
 | BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
+
+## Unlimited Planetary Shield (always active)
+
+- Removes the per-planet maximum count limit of 80 Planetary Shield Generators for both click building and blueprint pasting, and shows `{count} / ∞` on the placement cursor. Minimum spacing between generators is unchanged.
+- Saves stay vanilla-compatible (the game's `DataPool<FieldGeneratorComponent>` expands and serializes dynamically).
+- Because the game's shield shaders use fixed 80-entry uniform arrays, when a planet has more than 80 generators, `PlanetATField.UpdateGeneratorMatrix` caches and feeds up to 80 powered, spatially spread-out representatives into the shader while all generators continue powering and charging the shield.
 
 ## UXAssist 1.6.4
 

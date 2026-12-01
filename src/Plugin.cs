@@ -6,15 +6,16 @@ using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.7.0")]
-[assembly: AssemblyFileVersion("1.0.7.0")]
-[assembly: AssemblyInformationalVersion("1.0.7")]
+[assembly: AssemblyVersion("1.0.8.0")]
+[assembly: AssemblyFileVersion("1.0.8.0")]
+[assembly: AssemblyInformationalVersion("1.0.8")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, and only when that mod is installed.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.7")]
+    // Always-active game modules (guid == null) apply unconditionally.
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.8")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -52,6 +53,7 @@ namespace ModsPatch
             new Module("RebindBuildBar", RebindBuildBarFixes.Target, "1.0.7", RebindBuildBarFixes.AlreadyFixed, typeof(RebindBuildBarFixes)),
             new Module("GenesisBook", GenesisBookFixes.Target, "3.2.3", GenesisBookFixes.AlreadyFixed, typeof(GenesisBookFixes)),
             new Module("BlueprintTweaks", BlueprintTweaksFixes.Target, "1.6.13", BlueprintTweaksFixes.AlreadyFixed, typeof(BlueprintTweaksFixes)),
+            new Module("UnlimitedPlanetaryShield", null, null, UnlimitedPlanetaryShield.AlreadyFixed, typeof(UnlimitedPlanetaryShield)),
         };
 
         void Awake()
@@ -75,11 +77,16 @@ namespace ModsPatch
 
         internal void Apply()
         {
-            if (!Chainloader.PluginInfos.TryGetValue(guid, out var info)) return;
-            string installed = info.Metadata.Version.ToString();
+            string installed = null;
+            if (guid != null)
+            {
+                if (!Chainloader.PluginInfos.TryGetValue(guid, out var info)) return;
+                installed = info.Metadata.Version.ToString();
+            }
+            string label = installed != null ? name + " " + installed : name;
             if (alreadyFixed())
             {
-                Plugin.Log.LogInfo(name + " " + installed + " already contains these fixes, nothing patched");
+                Plugin.Log.LogInfo(label + " already contains these fixes, nothing patched");
                 return;
             }
             var harmony = new Harmony(Plugin.Guid + "." + name);
@@ -87,12 +94,13 @@ namespace ModsPatch
             {
                 harmony.PatchAll(patches);
                 Active = true;
-                Plugin.Log.LogInfo(name + " " + installed + " patched");
+                Plugin.Log.LogInfo(label + " patched");
             }
             catch (Exception e)
             {
                 // All or nothing: half of a mod's fixes could leave it inconsistent.
-                Plugin.Log.LogError(name + " " + installed + " could not be patched (fixes written for " + version + "); it is left as it is. " + e);
+                string targetNote = version != null ? " (fixes written for " + version + ")" : "";
+                Plugin.Log.LogError(label + " could not be patched" + targetNote + "; it is left as it is. " + e);
                 // Removing patches rebuilds the methods, which can fail as well; that must not stop the other modules.
                 try { harmony.UnpatchSelf(); } catch (Exception undo) { Plugin.Log.LogError(name + ": removing the partial patches failed: " + undo.Message); }
             }
