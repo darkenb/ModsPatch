@@ -9,7 +9,7 @@ using Aux = Auxilaryfunction.Auxilaryfunction;
 
 namespace ModsPatch
 {
-    // Auxilaryfunction 3.1.1 (Thunderstore).
+    // Auxilaryfunction 3.1.2 (Thunderstore; 3.1.1 too, the patched methods are unchanged).
     // Auto-fill only for the player's own factory, never above the station / dispenser capacity, taking from all player
     // packages (inventory, hand, logistics slots); star fuel of any fuel item the generator accepts.
     public static class AuxilaryfunctionFixes

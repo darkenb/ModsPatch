@@ -8,7 +8,7 @@ using UXAssist.Patches.Logistics;
 
 namespace ModsPatch
 {
-    // UXAssist 1.6.4 (Thunderstore; 1.6.3 too, the patched methods are unchanged).
+    // UXAssist 1.6.5 (Thunderstore; 1.6.3 and 1.6.4 too, the patched methods are unchanged).
     // The starmap filter fix of the same branch is in BUG_UIFix.
     public static class UXAssistFixes
     {

@@ -15,11 +15,11 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | Mod (version) | What is fixed / changed |
 |---|---|
 | Game (always active) | Unlimited Planetary Shield Generators per planet (removes the 80-building cap) |
-| UXAssist 1.6.4 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
+| UXAssist 1.6.5 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
 | LaserClearing 1.0.8 | Lasers with a full inventory, energy use, double targeting, drops, vegetation collection; null error |
 | PlanetFinder 1.3.2 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
 | BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace; blueprint building swapper |
-| Auxilaryfunction 3.1.1 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
+| Auxilaryfunction 3.1.2 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
 | Multifunction 4.0.8 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
 | MoreMegaStructure 2.0.4 | Interstellar assembly statistics no longer drop a tick of all statistics |
 | DSPAllPlanetInfo 1.1.14 | Stars no longer stay fully revealed after a panel error |
@@ -37,7 +37,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 - Saves stay vanilla-compatible (the game's `DataPool<FieldGeneratorComponent>` expands and serializes dynamically).
 - Because the game's shield shaders use fixed 80-entry uniform arrays, when a planet has more than 80 generators, `PlanetATField.UpdateGeneratorMatrix` caches and feeds up to 80 powered, spatially spread-out representatives into the shader while all generators continue powering and charging the shield.
 
-## UXAssist 1.6.4
+## UXAssist 1.6.5
 
 - The logistics info panel switch works with Auxilaryfunction 3.1 again. UXAssist looked for Auxilaryfunction's setting in its old place and logged "Failed to get ShowStationInfo".
 - Auto-filling new stations and distributors only takes drones, ships and bots from your inventory for buildings on your own planet. It never fills more than the building can hold.
@@ -64,7 +64,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 - No error when many buildings overlap the station being replaced.
 - When used with CommonAPI without BlueprintTweaks, the blueprint inspector building picker gets the same family-swap and one-way upgrade fix as BlueprintTweaks below.
 
-## Auxilaryfunction 3.1.1
+## Auxilaryfunction 3.1.2
 
 - Auto-fill acts only on your own planet's buildings and never fills a station or distributor above its capacity.
 - Auto-fill and "move to unbuilt" also use items in your hand and in the logistics slots.

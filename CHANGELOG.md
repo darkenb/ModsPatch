@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.9
+
+- Updated for UXAssist 1.6.5 and Auxilaryfunction 3.1.2. The fixes are unchanged; the new versions do not touch the code they patch.
+
 ## 1.0.8
 
 - New: **Unlimited Planetary Shield** (always active). Removes the 80-building per-planet maximum count limit on Planetary Shield Generators for both manual placement and blueprint paste, and changes the placement cursor counter from `{count} / 80` to `{count} / ∞`. When more than 80 generators are built on a planet, `PlanetATField.UpdateGeneratorMatrix` selects up to 80 powered, spatially spread-out representatives (cached until generators change) so shield coverage and rendering stay within the shader's 80-slot uniform array while remaining compatible with GalacticScale's shield reach scaling.
