@@ -7,7 +7,7 @@ using Multifunction_mod.GameModify;
 
 namespace ModsPatch
 {
-    // Multfuntion_mod 4.0.8 (Thunderstore).
+    // Multfuntion_mod 4.0.9 (Thunderstore).
     public static class MultifunctionFixes
     {
         public const string Target = "cn.blacksnipe.dsp.Multfuntion_mod";
@@ -40,12 +40,18 @@ namespace ModsPatch
                     rows = Math.Min(rows, Math.Max(oldRows, maxRows));
                     if (columns * rows > package.size && rows > maxRows) return false;
                 }
+                else
+                {
+                    // Even without DSPBigInventory, UIStorageGrid.kMaxGrid caps at 400 slots.
+                    long maxCells = Math.Max(BigInventory.ScreenLimits.MaxCells, package.size);
+                    if (columns * rows > maxCells) rows = Math.Max(1L, maxCells / columns);
+                }
                 if (columns == oldColumns && rows == oldRows) return false;
             }
             long size = rows * columns;
             if (size > int.MaxValue) return false;
             for (int i = 0; i < package.size; i++)
-                if ((i / oldColumns >= rows || i % oldColumns >= columns) && (package.grids[i].count != 0 || package.grids[i].filter != 0)) return false;
+                if ((i / oldColumns >= rows || i % oldColumns >= columns) && (package.grids[i].itemId != 0 || package.grids[i].count != 0 || package.grids[i].filter != 0)) return false;
             var grids = new StorageComponent.GRID[(int)size];
             for (int i = 0; i < package.size; i++)
                 if (i / oldColumns < rows && i % oldColumns < columns) grids[(i / oldColumns) * (int)columns + i % oldColumns] = package.grids[i];
@@ -55,8 +61,30 @@ namespace ModsPatch
             return true;
         }
 
-        // DSPBigInventory's screen limit (false without that mod: no limit): the Thunderstore release gets it from this
-        // plugin's BigInventory module, our old local builds have it themselves (looked up by name).
+        static bool legacyLimitsSearched;
+        static Func<int> legacyMaxColumns;
+        static Func<int, int> legacyMaxRows;
+
+        static void EnsureLegacyLimits()
+        {
+            if (legacyLimitsSearched) return;
+            legacyLimitsSearched = true;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type type;
+                try { type = asm.GetType("DSPBigInventory.ScreenLimits", false); }
+                catch { continue; }
+                if (type == null) continue;
+                var mc = type.GetMethod("MaxColumnsNow", Type.EmptyTypes);
+                var mr = type.GetMethod("MaxRowsNow", new[] { typeof(int) });
+                if (mc != null) legacyMaxColumns = (Func<int>)Delegate.CreateDelegate(typeof(Func<int>), mc, false);
+                if (mr != null) legacyMaxRows = (Func<int, int>)Delegate.CreateDelegate(typeof(Func<int, int>), mr, false);
+                break;
+            }
+        }
+
+        // DSPBigInventory's screen limit (false without that mod): the Thunderstore release gets it from this
+        // plugin's BigInventory module, old local builds have it themselves (looked up once without HarmonyX warnings).
         static bool ScreenLimit(string name, int argument, out int limit)
         {
             if (BigInventory.ScreenLimits.Active)
@@ -67,14 +95,12 @@ namespace ModsPatch
             limit = int.MaxValue;
             try
             {
-                Type type = AccessTools.TypeByName("DSPBigInventory.ScreenLimits");
-                bool withColumns = name == "MaxRowsNow";
-                var method = type?.GetMethod(name, withColumns ? new[] { typeof(int) } : Type.EmptyTypes);
-                if (method == null) return false;
-                limit = (int)method.Invoke(null, withColumns ? new object[] { argument } : null);
-                return true;
+                EnsureLegacyLimits();
+                if (name == "MaxRowsNow" && legacyMaxRows != null) { limit = legacyMaxRows(argument); return true; }
+                if (name == "MaxColumnsNow" && legacyMaxColumns != null) { limit = legacyMaxColumns(); return true; }
+                return false;
             }
-            catch (Exception) { return false; }
+            catch (Exception e) { Plugin.Log?.LogWarning("Multifunction ScreenLimit failed: " + e.Message); return false; }
         }
 
         // ---- Recipes: originals are kept per RecipeProto (late-added, reordered or replaced recipes restore correctly),
@@ -134,8 +160,10 @@ namespace ModsPatch
         // (a new main-product path could make loops like salt -> chlorine -> salt).
         static void RebuildHandcraftCache()
         {
+            if (LDB.items?.dataArray == null || LDB.recipes?.dataArray == null) return;
             foreach (ItemProto item in LDB.items.dataArray)
             {
+                if (item == null) continue;
                 RecipeProto previous = item.handcraft;
                 if (item.handcrafts == null) item.handcrafts = new List<RecipeProto>();
                 else item.handcrafts.Clear();
@@ -144,16 +172,20 @@ namespace ModsPatch
                 int best = int.MaxValue;
                 foreach (RecipeProto recipe in LDB.recipes.dataArray)
                 {
-                    if (!recipe.Handcraft) continue;
+                    if (recipe == null || !recipe.Handcraft || recipe.Results == null || recipe.ResultCounts == null) continue;
                     int output = Array.IndexOf(recipe.Results, item.ID);
-                    if (output < 0) continue;
+                    if (output < 0 || output >= recipe.ResultCounts.Length) continue;
                     item.handcrafts.Add(recipe);
                     if (output < best) { item.handcraft = recipe; item.handcraftProductCount = recipe.ResultCounts[output]; best = output; }
                 }
-                if (previous != null && item.handcrafts.Contains(previous))
+                if (previous != null && item.handcrafts.Contains(previous) && previous.Results != null && previous.ResultCounts != null)
                 {
-                    item.handcraft = previous;
-                    item.handcraftProductCount = previous.ResultCounts[Array.IndexOf(previous.Results, item.ID)];
+                    int idx = Array.IndexOf(previous.Results, item.ID);
+                    if (idx >= 0 && idx < previous.ResultCounts.Length)
+                    {
+                        item.handcraft = previous;
+                        item.handcraftProductCount = previous.ResultCounts[idx];
+                    }
                 }
             }
             UIReplicatorWindow window = UIRoot.instance?.uiGame?.replicator;
@@ -184,11 +216,11 @@ namespace ModsPatch
         static void RemoveVegeAndCollect(PlanetFactory factory, int id)
         {
             int proto = id > 0 && id < factory.vegePool.Length && factory.vegePool[id].id == id ? factory.vegePool[id].protoId : 0;
-            var collection = factory.gameData.mainPlayer?.vegetableCollection;
+            var collection = factory.gameData?.mainPlayer?.vegetableCollection;
             int before = 0, after = 0;
-            collection?.playerVegeDict.TryGetValue(proto, out before);
+            collection?.playerVegeDict?.TryGetValue(proto, out before);
             factory.RemoveVegeWithComponents(id);
-            collection?.playerVegeDict.TryGetValue(proto, out after);
+            collection?.playerVegeDict?.TryGetValue(proto, out after);
             if (proto > 0 && collection != null && factory.vegePool[id].id == 0 && before == after) collection.AddVegeToPlayer(proto);
         }
     }

@@ -2,7 +2,7 @@
 
 Fixes for other mods, applied while the game runs. No mod file is changed: removing this mod gives you the plain mods back.
 
-Each mod is patched separately and only when it is installed. The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found. If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
+Each mod is patched separately and only when it is installed, and every module (including `UnlimitedPlanetaryShield`) can be toggled under `[Modules]` in `bug.dsp.modspatch.cfg` (all enabled by default). The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found (a warning is logged when the version differs). If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
 
 This mod contains no files of the mods it fixes; it does not replace or install them. It also includes always-active game patches listed below.
 
@@ -14,28 +14,29 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 
 | Mod (version) | What is fixed / changed |
 |---|---|
-| Game (always active) | Unlimited Planetary Shield Generators per planet (removes the 80-building cap) |
+| Game (toggleable) | Unlimited Planetary Shield Generators per planet (removes the 80-building cap) |
 | UXAssist 1.6.5 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
 | LaserClearing 1.0.8 | Lasers with a full inventory, energy use, double targeting, drops, vegetation collection; null error |
 | PlanetFinder 1.3.2 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
 | BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace; blueprint building swapper |
 | Auxilaryfunction 3.1.2 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
-| Multifunction 4.0.8 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
+| Multifunction 4.0.9 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
 | MoreMegaStructure 2.0.4 | Interstellar assembly statistics no longer drop a tick of all statistics |
 | DSPAllPlanetInfo 1.1.14 | Stars no longer stay fully revealed after a panel error |
 | DSPBigInventory 1.0.8 | Loading never deletes items; cells keep their place; research upgrades work again |
 | MassRecipePaste 1.1.3 | No error from messages shown outside a loaded game |
 | LSTM 0.9.6 | Traffic log station filters pick the right side; removed or rebuilt stations no longer break the log window |
-| DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most |
+| DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most; single-click multi-round chaining across alternative recipes |
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
 | GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
 | BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
 
-## Unlimited Planetary Shield (always active)
+## Unlimited Planetary Shield
 
+- Enabled by default; disable via `[Modules] UnlimitedPlanetaryShield = false` in `bug.dsp.modspatch.cfg`.
 - Removes the per-planet maximum count limit of 80 Planetary Shield Generators for both click building and blueprint pasting, and shows `{count} / ∞` on the placement cursor. Minimum spacing between generators is unchanged.
 - Saves stay vanilla-compatible (the game's `DataPool<FieldGeneratorComponent>` expands and serializes dynamically).
-- Because the game's shield shaders use fixed 80-entry uniform arrays, when a planet has more than 80 generators, `PlanetATField.UpdateGeneratorMatrix` caches and feeds up to 80 powered, spatially spread-out representatives into the shader while all generators continue powering and charging the shield.
+- Because the game's shield shaders use fixed 80-entry uniform arrays, when a planet has more than 80 generators, `PlanetATField.UpdateGeneratorMatrix` caches and feeds up to 80 strongly charged, spatially spread-out representatives into the shader while all generators continue powering and charging the shield.
 
 ## UXAssist 1.6.5
 
@@ -66,11 +67,11 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 
 ## Auxilaryfunction 3.1.2
 
-- Auto-fill acts only on your own planet's buildings and never fills a station or distributor above its capacity.
+- Auto-fill acts only on your own planet's buildings and never fills a station or distributor above its capacity (including stellar station `warperMaxCount`, while skipping orbital/vein collectors).
 - Auto-fill and "move to unbuilt" also use items in your hand and in the logistics slots.
 - Star fuel can be any fuel the generator accepts.
 
-## Multifunction 4.0.8
+## Multifunction 4.0.9
 
 - Shrinking the inventory never deletes a cell that holds items or a filter; cells keep their row and column. With DSPBigInventory, growing it stays within what fits on screen.
 - Recipe changes are undone correctly, also for recipes added or reordered by other mods.
@@ -108,6 +109,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 
 - Adding a recipe "to head" no longer counts on items the tasks behind it will make later. The new head task used to wait for those items forever and the queue stopped.
 - MAX adds the real most, up to 99999 batches: the number BUG_UIFix shows above the craft button. When the game showed ">999" it added 1000.
+- Multi-round chaining (`[ReplicatorPlus] MultiRecipeChain = true` by default): clicking MAX or any amount button (`1, 5, 10, 50, 100, 500`, both `to end` and `to head`) queues up to 64 sequential `AddTask` rounds so alternative chain recipes (`BUG_BasicModPack`) and sub-recipe byproducts are consumed in a single click, with `int` multiplication overflow guards.
 
 ## Rebind Build Bar 1.0.7
 

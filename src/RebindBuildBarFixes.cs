@@ -17,7 +17,7 @@ namespace ModsPatch
         public static bool AlreadyFixed() => false;  // no release with this fix exists
 
         public const float MaxMove = 8f;  // screen pixels a click may wander; a camera drag moves far more
-        static int pressSlot = -1;
+        static int pressSlot = -1, pressCategory = -1;
         static Vector3 pressAt;
 
         // The mod's Update runs the clear first and returns; skipping it for one frame only delays its reassign check.
@@ -26,17 +26,25 @@ namespace ModsPatch
         {
             UIBuildMenu menu = Patches.buildMenu;
             if (menu == null || menu.childButtons == null) return true;
+            if (menu.childGroup == null || !menu.childGroup.gameObject.activeSelf || menu.currentCategory < 1 || menu.currentCategory >= 9)
+            {
+                pressSlot = -1;
+                pressCategory = -1;
+                return true;
+            }
             PressKeyBind clear = CustomKeyBindSystem.GetKeyBind("ClearBuildBar");
-            if (clear == null) return true;
+            if (clear == null || clear.defaultBind.id < 0 || clear.defaultBind.id >= VFInput.override_keys.Length) return true;
             CombineKey key = VFInput.override_keys[clear.defaultBind.id].IsNull() ? clear.defaultBind.key : VFInput.override_keys[clear.defaultBind.id];
             if (key.GetKeyDown())
             {
                 pressSlot = Hovered(menu);
+                pressCategory = menu.currentCategory;
                 pressAt = Input.mousePosition;
             }
             if (!clear.keyValue) return true;
-            bool click = IsClick(pressSlot, Hovered(menu), pressAt, Input.mousePosition);
+            bool click = pressCategory == menu.currentCategory && IsClick(pressSlot, Hovered(menu), pressAt, Input.mousePosition);
             pressSlot = -1;
+            pressCategory = -1;
             return click;
         }
 

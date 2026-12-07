@@ -71,7 +71,7 @@ namespace ModsPatch
                 w.itemCircle.fillAmount = 1f;
                 w.itemResetButton.gameObject.SetActive(true);
                 ItemProto item = LDB.items.Select(w.targetItemId);
-                if (item != null) w.itemImage.sprite = item.iconSprite;
+                w.itemImage.sprite = item != null ? item.iconSprite : UILogWindow.defaultItemSprite;
             }
 
             string planetName, stationName = "";
@@ -91,7 +91,11 @@ namespace ModsPatch
                 stationName = station.isStellar ? "星际站点号".Translate() + station.gid : "本地站点号".Translate() + station.id;
                 planetName = "(" + (GameMain.galaxy?.PlanetById(station.planetId)?.displayName ?? "") + ")";
             }
-            w.stationResetButton.gameObject.SetActive(station != null);
+            else if (w.targetStationGid != 0)
+            {
+                stationName = "#" + w.targetStationGid;
+            }
+            if (w.stationResetButton != null) w.stationResetButton.gameObject.SetActive(w.targetStationGid != 0);
 
             Place(w.planetText, w.planetResetButton, planetName);
             Place(w.stationText, w.stationResetButton, stationName);
@@ -102,6 +106,7 @@ namespace ModsPatch
         {
             if (text == null) return;
             text.text = value;
+            if (button == null) return;
             var rect = (RectTransform)button.gameObject.transform;
             rect.anchoredPosition = new Vector2(text.preferredWidth / 2 + 18f, rect.anchoredPosition.y);
         }

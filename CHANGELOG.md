@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.11
+
+- **Multifunction**: updated verified target to `4.0.9` (upstream fixed the 4-argument `PlanetReformAll(..., reformTool.keepVeges)` call; all 5 runtime patches remain valid and unchanged).
+- **DSPReplicatorPlus**: added `[ReplicatorPlus] MultiRecipeChain` config option (`true` by default). Single clicks on `MAX` and amount buttons (`1, 5, 10, 50, 100, 500`, both `to end` and `to head`) now queue across up to 64 sequential `MechaForge.AddTask` rounds (refreshing `extraItems` after each round), draining alternative chain recipes (`BUG_BasicModPack`) and sub-recipe byproducts in one click while keeping head tasks independent of existing trailing queue leftovers and guarding direct input/output `int` multiplication overflow.
+
+## 1.0.10
+
+- Fixed **DSPAllPlanetInfo** patch parameter binding (`__state` shadowed Harmony's reserved parameter name on a static target instead of binding to the target's `ref int __state` / `int __state` parameter).
+- Added per-module `[Modules]` config toggles (all default `true`, including `UnlimitedPlanetaryShield`), `OnDestroy()` cleanup, `alreadyFixed()` exception guarding, version-mismatch warning logs, and soft dependencies on `CommonAPI`, `BuildToolOpt.CAPIcompat`, and `GalacticScale`.
+- Split **BuildToolOpt**'s CommonAPI blueprint swapper into its own `BuildToolOptBlueprintSwap` module so missing `CommonAPI` no longer skips core station-replace fixes; clamped replaced station energy to `energyMax` and added null/bounds checks.
+- **Auxilaryfunction**: capped station warper auto-fill to `warperMaxCount` (and stellar stations only), skipped orbital/vein collectors in `AddDroneShipToStation`, and added null/bounds checks on inventory, dispenser, miner, and power-consumer pools.
+- **DSPReplicatorPlus**: guarded null recipe/forge states, simulated "to head" `MAX` cleanly in `try/finally` without leaving queue/surplus dirtied on errors.
+- **BlueprintTweaks / BuildToolOpt swapper**: gated GenesisBook building families and recipe types on GenesisBook being loaded, cached per-inspector click delegates to fix listener leaks, cleared recipes when swapping to non-assemblers, and checked `short.MaxValue` bounds.
+- **DSPBigInventory / Multifunction**: set `ScreenLimits.Active` only after patching succeeds, respected `defaultSetting` on save load/new game, capped growth when `DSPBigInventory` is absent, checked `itemId != 0` on shrink, and eliminated legacy `AccessTools.TypeByName` warning logs.
+- **LSTM**: restored default item icon when an item is missing and kept the station reset button visible (`#gid`) for removed stations.
+- **MoreMegaStructure**: rejected negative `factoryIndex` and cached proxy `PlanetFactory` instances with zero per-tick reflection/allocation.
+- **RebindBuildBar**: tracked press category alongside slot index and checked child bar active state.
+- **UnlimitedPlanetaryShield**: reused selection scratch buffers and prioritized strongly charged generators (`>= 50%` of max charge) when at least 80 exist so barely ramping distant generators cannot evict fully charged ones.
+
 ## 1.0.9
 
 - Updated for UXAssist 1.6.5 and Auxilaryfunction 3.1.2. The fixes are unchanged; the new versions do not touch the code they patch.

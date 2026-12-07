@@ -24,13 +24,22 @@ namespace ModsPatch
             return false;
         }
 
+        // Reusable per-index proxy factories (zero reflection, zero per-tick allocations).
+        static readonly Dictionary<int, PlanetFactory> proxies = new Dictionary<int, PlanetFactory>();
+
         // Virtual indices get a proxy factory carrying only the index; GameData.factories is never written.
         public static PlanetFactory Lookup(GameData gameData, int factoryIndex)
         {
-            if (factoryIndex >= 0 && factoryIndex < gameData.factories.Length) return gameData.factories[factoryIndex];
-            if (factoryIndex >= gameData.factories.Length + gameData.galaxy.starCount) throw new ArgumentOutOfRangeException(nameof(factoryIndex));
-            var proxy = new PlanetFactory();
-            AccessTools.Property(typeof(PlanetFactory), "index").SetValue(proxy, factoryIndex, null);
+            if (gameData?.factories == null) throw new ArgumentNullException(nameof(gameData));
+            if (factoryIndex < 0) throw new ArgumentOutOfRangeException(nameof(factoryIndex));
+            if (factoryIndex < gameData.factories.Length) return gameData.factories[factoryIndex];
+            int starCount = gameData.galaxy?.starCount ?? 0;
+            if (factoryIndex >= gameData.factories.Length + starCount) throw new ArgumentOutOfRangeException(nameof(factoryIndex));
+            if (!proxies.TryGetValue(factoryIndex, out var proxy))
+            {
+                proxy = new PlanetFactory { index = factoryIndex };
+                proxies[factoryIndex] = proxy;
+            }
             return proxy;
         }
 
@@ -72,9 +81,11 @@ namespace ModsPatch
         {
             int star = UIStatisticsPatcher.FactoryIndex2StarIndex(factoryIndex);
             int[] types = MoreMegaStructure.MoreMegaStructure.StarMegaStructureType;
-            if (star >= 0 && star < types.Length && types[star] == 4 && gameData.dysonSpheres != null
+            if (types != null && gameData != null && star >= 0 && star < types.Length && types[star] == 4 && gameData.dysonSpheres != null
                 && star < gameData.dysonSpheres.Length && gameData.dysonSpheres[star] != null) return true;
-            FactoryProductionStat stat = __0.productionStatistics.factoryStatPool[factoryIndex];
+            var pool = __0.productionStatistics?.factoryStatPool;
+            if (pool == null || factoryIndex < 0 || factoryIndex >= pool.Length || pool[factoryIndex] == null) return false;
+            FactoryProductionStat stat = pool[factoryIndex];
             stat.ResetRefSpeed();
             stat.ResetStorageCount();
             stat.ResetDetailedStorageCount();

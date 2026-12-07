@@ -24,9 +24,9 @@ namespace ModsPatch
         static bool HasItem(Player player, int itemId)
         {
             if (player == null || itemId <= 0) return false;
-            if (player.package.GetItemCount(itemId) > 0 || (player.inhandItemId == itemId && player.inhandItemCount > 0)) return true;
+            if ((player.package != null && player.package.GetItemCount(itemId) > 0) || (player.inhandItemId == itemId && player.inhandItemCount > 0)) return true;
             var delivery = player.deliveryPackage;
-            if (delivery == null || !delivery.unlocked) return false;
+            if (delivery == null || !delivery.unlocked || delivery.grids == null) return false;
             for (int i = 0; i < delivery.grids.Length; i++)
                 if (delivery.IsGridActive(i) && delivery.grids[i].itemId == itemId && delivery.grids[i].count > 0) return true;
             return false;
@@ -90,14 +90,15 @@ namespace ModsPatch
                 {
                     long perTick = (long)AuxConfig.stationmaxpowerpertick.Value * 16667;
                     if (AuxConfig.stationmaxpowerpertick.Value > 60f && !s.isStellar) perTick = 60L * 16667;
-                    __1.planet.factory.powerSystem.consumerPool[s.pcId].workEnergyPerTick = perTick;
+                    var consumers = __1.factory.powerSystem?.consumerPool;
+                    if (consumers != null && s.pcId > 0 && s.pcId < consumers.Length) consumers[s.pcId].workEnergyPerTick = perTick;
                 }
                 if (BuildTargetValues.IsConfigEnabled("运输机起送量"))
                     s.deliveryDrones = AuxConfig.DroneStartCarry.Value == 0f ? 1 : (int)(AuxConfig.DroneStartCarry.Value * 10f) * 10;
                 if (s.isStellar)
                 {
                     if (BuildTargetValues.IsConfigEnabled("翘曲填充数量"))
-                        s.warperCount += Take(player, 1210, Missing(int.MaxValue, s.warperCount, 0, AuxConfig.auto_supply_warp.Value));
+                        s.warperCount += Take(player, 1210, Missing(s.warperMaxCount, s.warperCount, 0, AuxConfig.auto_supply_warp.Value));
                     if (BuildTargetValues.IsConfigEnabled("曲速启用路程"))
                         s.warpEnableDist = AuxConfig.stationwarpdist.Value * GalaxyData.AU;
                     if (BuildTargetValues.IsConfigEnabled("运输船起送量"))
@@ -109,14 +110,17 @@ namespace ModsPatch
                 }
             }
             if (AuxConfig.auto_supply_station.Value && s.isVeinCollector && BuildTargetValues.IsConfigEnabled("大型采矿机采矿速率"))
-                __1.factory.factorySystem.minerPool[s.minerId].speed = AuxConfig.veincollectorspeed.Value * 1000;
+            {
+                var miners = __1.factory.factorySystem?.minerPool;
+                if (miners != null && s.minerId > 0 && s.minerId < miners.Length) miners[s.minerId].speed = AuxConfig.veincollectorspeed.Value * 1000;
+            }
             return false;
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(AuxilaryfunctionPatch), nameof(AuxilaryfunctionPatch.NewDispenserComponentPatch))]
         static bool NewDispenser(int __0, PlanetTransport __1)
         {
-            if (__0 <= 0 || !Own(__1.factory) || !AuxConfig.autosetCourier_bool.Value || !BuildTargetValues.IsConfigEnabled("填充配送机数量")) return false;
+            if (__0 <= 0 || !Own(__1.factory) || __1.dispenserPool == null || __0 >= __1.dispenserPool.Length || !AuxConfig.autosetCourier_bool.Value || !BuildTargetValues.IsConfigEnabled("填充配送机数量")) return false;
             var d = __1.dispenserPool[__0];
             if (d != null)
                 d.idleCourierCount += Take(Aux.player, 5003, Missing(Math.Min(d.workCourierDatas?.Length ?? 0, d.orders?.Length ?? 0), d.idleCourierCount, d.workCourierCount, AuxConfig.auto_supply_Courier.Value));
@@ -153,7 +157,7 @@ namespace ModsPatch
             bool warpers = BuildTargetValues.IsConfigEnabled("翘曲填充数量");
             foreach (StationComponent s in f.transport.stationPool)
             {
-                if (s == null || s.isVeinCollector) continue;
+                if (s == null || s.id <= 0 || s.isVeinCollector || s.isCollector) continue;
                 if (drones)
                 {
                     int need = Missing(s.workDroneDatas?.Length ?? 0, s.idleDroneCount, s.workDroneCount, AuxConfig.auto_supply_drone.Value);
@@ -164,9 +168,9 @@ namespace ModsPatch
                     int need = Missing(Math.Min(64, s.workShipDatas?.Length ?? 0), s.idleShipCount, s.workShipCount, AuxConfig.auto_supply_ship.Value);
                     if (need > 0) s.idleShipCount += Take(Aux.player, 5002, need);
                 }
-                if (warpers)
+                if (warpers && s.isStellar)
                 {
-                    int need = Missing(int.MaxValue, s.warperCount, 0, AuxConfig.auto_supply_warp.Value);
+                    int need = Missing(s.warperMaxCount, s.warperCount, 0, AuxConfig.auto_supply_warp.Value);
                     if (need > 0) s.warperCount += Take(Aux.player, 1210, need);
                 }
             }

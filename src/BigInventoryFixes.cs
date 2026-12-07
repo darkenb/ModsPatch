@@ -17,16 +17,14 @@ namespace ModsPatch
 
         public static bool AlreadyFixed() => typeof(Mod).Assembly.GetType("DSPBigInventory.ScreenLimits") != null;
 
-        [HarmonyPrepare]
-        static void Prepare(MethodBase original)
-        {
-            if (original == null) ScreenLimits.Active = true;
-        }
-
-        // The mod's own sizing patches (it applies them in Start, after this plugin's Awake) are switched off.
+        // ScreenLimits.Active is toggled by Module.Apply / Unpatch only after PatchAll succeeds.
+        // When DSPBigInventory's DefaultSize? option is enabled, let its own reset branch run.
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Mod), nameof(Mod.Mecha_Import_Postfix))]
         [HarmonyPatch(typeof(Mod), nameof(Mod.Mecha_SetForNewGame_Postfix))]
+        static bool SkipResize() => Mod.defaultSetting?.Value ?? false;
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(Mod), nameof(Mod.UIInventoryWindow_OnPackageSizeChange_Postfix))]
         static bool Skip() => false;
 
@@ -57,7 +55,9 @@ namespace ModsPatch
         public static void UsedBounds(StorageComponent package, int columns, out int usedColumns, out int usedRows)
         {
             usedColumns = 0; usedRows = 0;
-            for (int i = 0; i < package.size; i++)
+            if (package?.grids == null || columns <= 0) return;
+            int len = Math.Min(package.size, package.grids.Length);
+            for (int i = 0; i < len; i++)
             {
                 if (package.grids[i].itemId == 0 && package.grids[i].count == 0 && package.grids[i].filter == 0) continue;
                 usedRows = Math.Max(usedRows, i / columns + 1);
@@ -119,9 +119,10 @@ namespace ModsPatch
 
         public static void Apply(Player player, int columns, int rows, int deliveryColumns, bool native)
         {
-            if (native || player?.package == null) return;
+            if (native || player?.package?.grids == null) return;
             deliveryColumns = Clamp(deliveryColumns, 0, 5);
             int oldColumns = player.GetPackageColumnCount();
+            if (oldColumns <= 0) return;
             int oldSize = player.package.size;
             int oldRows = (oldSize - 1) / oldColumns + 1;
             // The frame width/height depend on the delivery panel that will be shown afterwards.

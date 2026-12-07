@@ -35,7 +35,7 @@ namespace ModsPatch
         [HarmonyPrefix, HarmonyPatch(typeof(ReplaceStationLogic), nameof(ReplaceStationLogic.ReplaceStation))]
         static void ReplaceStationStart(BuildTool_Click tool, int stationId)
         {
-            replacingTransport = tool.factory.transport;
+            replacingTransport = tool?.factory?.transport;
             replacingStationId = stationId;
         }
 
@@ -61,10 +61,12 @@ namespace ModsPatch
         static bool OverlapEntity(BuildTool_Click tool, ref int __result)
         {
             __result = 0;
-            PlanetPhysics physics = tool.player.planetData.physics;
+            PlanetPhysics physics = tool?.player?.planetData?.physics;
+            var pool = tool?.factory?.entityPool;
             var cols = BuildTool._tmp_cols;
+            if (physics == null || pool == null || cols == null) return false;
             for (int i = 0; i < cols.Length && cols[i] != null; i++)
-                if (physics.GetColliderData(cols[i], out ColliderData c) && c.objType == EObjectType.Entity && tool.factory.entityPool[c.objId].stationId > 0)
+                if (physics.GetColliderData(cols[i], out ColliderData c) && c.objType == EObjectType.Entity && c.objId > 0 && c.objId < pool.Length && pool[c.objId].id == c.objId && pool[c.objId].stationId > 0)
                 {
                     __result = c.objId;
                     break;
@@ -76,15 +78,17 @@ namespace ModsPatch
         static bool OverlapPrebuild(BuildTool_Click tool, ref int __result)
         {
             __result = 0;
-            PlanetPhysics physics = tool.player.planetData.physics;
+            PlanetPhysics physics = tool?.player?.planetData?.physics;
+            var pool = tool?.factory?.prebuildPool;
             var cols = BuildTool._tmp_cols;
+            if (physics == null || pool == null || cols == null) return false;
             for (int i = 0; i < cols.Length && cols[i] != null; i++)
             {
-                if (!physics.GetColliderData(cols[i], out ColliderData c) || c.objType != EObjectType.Prebuild) continue;
-                PrebuildData prebuild = tool.factory.prebuildPool[c.objId];
+                if (!physics.GetColliderData(cols[i], out ColliderData c) || c.objType != EObjectType.Prebuild || c.objId <= 0 || c.objId >= pool.Length) continue;
+                PrebuildData prebuild = pool[c.objId];
                 if (prebuild.id != c.objId) continue;
                 ItemProto proto = LDB.items.Select(prebuild.protoId);
-                if (proto != null && proto.prefabDesc.isStation && !proto.prefabDesc.isVeinCollector && !proto.prefabDesc.isCollectStation)
+                if (proto?.prefabDesc != null && proto.prefabDesc.isStation && !proto.prefabDesc.isVeinCollector && !proto.prefabDesc.isCollectStation)
                 {
                     __result = c.objId;
                     break;
@@ -98,7 +102,8 @@ namespace ModsPatch
         [HarmonyPrefix, HarmonyPatch(typeof(ReplaceStationLogic), nameof(ReplaceStationLogic.LoadState))]
         static bool LoadState(StationComponent station, ref ReplaceStationLogic.StationState state)
         {
-            station.energy = state.energy;
+            if (station == null) return false;
+            station.energy = station.energyMax > 0 ? Math.Min(state.energy, station.energyMax) : state.energy;
             station.warperCount = MergeStock(state.warperCount, station.warperCount, station.warperMaxCount, out int excess);
             ReplaceStationLogic.RefundItem(1210, excess, 0, station.entityId);
             station.idleDroneCount = MergeStock(state.droneCount, station.idleDroneCount,
@@ -108,7 +113,9 @@ namespace ModsPatch
                 Math.Max(0, Math.Min(64, station.workShipDatas?.Length ?? 0) - station.workShipCount), out excess);
             ReplaceStationLogic.RefundItem(5002, excess, 0, station.entityId);
 
-            int length = Math.Min(station.storage.Length, state.storage.Length);
+            if (state.storage == null) return false;
+            int cap = station.storage?.Length ?? 0;
+            int length = Math.Min(cap, state.storage.Length);
             for (int i = 0; i < length; i++)
             {
                 station.storage[i].count = state.storage[i].count;
@@ -126,8 +133,15 @@ namespace ModsPatch
             excess = (int)Math.Min(int.MaxValue, total - kept);
             return kept;
         }
+    }
 
-        // Same blueprint-inspector building picker fix when BuildToolOpt's CommonAPI compat plugin runs without BlueprintTweaks.
+    // Separate module keyed on BuildToolOpt's optional CommonAPI compat plugin so missing CommonAPI never rolls back ReplaceStationLogic fixes.
+    public static class BuildToolOptBlueprintFixes
+    {
+        public const string Target = "starfi5h.plugin.BuildToolOpt.CAPIcompat";
+
+        public static bool AlreadyFixed() => false;
+
         [HarmonyPrefix, HarmonyPatch(typeof(UIBlueprintComponentItem_Patch), nameof(UIBlueprintComponentItem_Patch.GetAction))]
         static bool BlueprintComponentAction(UIBlueprintInspector inspector, ref Action<int> __result)
         {

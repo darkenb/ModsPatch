@@ -15,16 +15,16 @@ namespace ModsPatch
         public static bool AlreadyFixed() => typeof(InfoCreater).GetField("startSlotNo", AccessTools.all) != null;
 
         [HarmonyPrefix, HarmonyPatch(typeof(Hook), nameof(Hook.UIStarDetail_Prefix))]
-        static bool NoHistoryPrefix(ref int __state, ref bool __result)
+        static bool NoHistoryPrefix(ref int __0, ref bool __result)
         {
             if (GameMain.history != null) return true;
-            __state = -1;
+            __0 = -1;
             __result = true;
             return false;
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Hook), nameof(Hook.UIStarDetail_Postfix))]
-        static bool NoHistoryPostfix(int __state) => __state >= 0 && GameMain.history != null;
+        static bool NoHistoryPostfix(int __0) => __0 >= 0 && GameMain.history != null;
 
         // Runs before the mod's prefix (Priority.First), so it sees the real level; restores it even after an exception.
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
