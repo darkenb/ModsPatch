@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace ModsPatch
 {
-    // PlanetFinder 1.3.2 (Thunderstore).
+    // PlanetFinder 1.3.3 (Thunderstore).
     // The resource filter buttons (list and layout) are in BUG_UIFix.
     public static class PlanetFinderFixes
     {

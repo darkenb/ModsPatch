@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.11.0")]
-[assembly: AssemblyFileVersion("1.0.11.0")]
-[assembly: AssemblyInformationalVersion("1.0.11")]
+[assembly: AssemblyVersion("1.0.12.0")]
+[assembly: AssemblyFileVersion("1.0.12.0")]
+[assembly: AssemblyInformationalVersion("1.0.12")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.11")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.12")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -44,7 +44,7 @@ namespace ModsPatch
         {
             new Module("UXAssist", UXAssistFixes.Target, "1.6.5", UXAssistFixes.AlreadyFixed, typeof(UXAssistFixes)),
             new Module("LaserClearing", LaserClearingFixes.Target, "1.0.8", LaserClearingFixes.AlreadyFixed, typeof(LaserClearingFixes)),
-            new Module("PlanetFinder", PlanetFinderFixes.Target, "1.3.2", PlanetFinderFixes.AlreadyFixed, typeof(PlanetFinderFixes)),
+            new Module("PlanetFinder", PlanetFinderFixes.Target, "1.3.3", PlanetFinderFixes.AlreadyFixed, typeof(PlanetFinderFixes)),
             new Module("BuildToolOpt", BuildToolOptFixes.Target, "1.2.0", BuildToolOptFixes.AlreadyFixed, typeof(BuildToolOptFixes)),
             new Module("BuildToolOptBlueprintSwap", BuildToolOptBlueprintFixes.Target, "1.2.0", BuildToolOptBlueprintFixes.AlreadyFixed, typeof(BuildToolOptBlueprintFixes)),
             new Module("Auxilaryfunction", AuxilaryfunctionFixes.Target, "3.1.2", AuxilaryfunctionFixes.AlreadyFixed, typeof(AuxilaryfunctionFixes)),

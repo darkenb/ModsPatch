@@ -17,7 +17,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | Game (toggleable) | Unlimited Planetary Shield Generators per planet (removes the 80-building cap) |
 | UXAssist 1.6.5 | Logistics info switch with Auxilaryfunction 3.1; auto-fill of new stations from the inventory |
 | LaserClearing 1.0.8 | Lasers with a full inventory, energy use, double targeting, drops, vegetation collection; null error |
-| PlanetFinder 1.3.2 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
+| PlanetFinder 1.3.3 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
 | BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace; blueprint building swapper |
 | Auxilaryfunction 3.1.2 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
 | Multifunction 4.0.9 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
@@ -51,7 +51,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 - Only this mod's own lasers are stopped; other lasers and combat are left alone. Plants killed by enemies keep the game's normal drops.
 - Plants removed by the lasers count for the vegetation collection.
 
-## PlanetFinder 1.3.2
+## PlanetFinder 1.3.3
 
 - Ocean liquids and atmosphere gases are found on any planet (GenesisBook has atmospheres on rocky planets).
 - No more errors on stars without planets, or on star rows in the list.

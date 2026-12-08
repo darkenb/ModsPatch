@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.12
+
+- **PlanetFinder**: updated verified target to `1.3.3` (upstream changed mined vein counting to scan `minerPool`, split bottom result counts into columns, and replaced the Pin label with a pushpin icon; all 7 runtime patches remain valid and unchanged).
+
 ## 1.0.11
 
 - **Multifunction**: updated verified target to `4.0.9` (upstream fixed the 4-argument `PlanetReformAll(..., reformTool.keepVeges)` call; all 5 runtime patches remain valid and unchanged).
