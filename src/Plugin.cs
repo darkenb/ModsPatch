@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.13.0")]
-[assembly: AssemblyFileVersion("1.0.13.0")]
-[assembly: AssemblyInformationalVersion("1.0.13")]
+[assembly: AssemblyVersion("1.0.14.0")]
+[assembly: AssemblyFileVersion("1.0.14.0")]
+[assembly: AssemblyInformationalVersion("1.0.14")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.13")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.14")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -59,6 +59,7 @@ namespace ModsPatch
             new Module("GenesisBook", GenesisBookFixes.Target, "3.2.3", GenesisBookFixes.AlreadyFixed, typeof(GenesisBookFixes)),
             new Module("BlueprintTweaks", BlueprintTweaksFixes.Target, "1.6.13", BlueprintTweaksFixes.AlreadyFixed, typeof(BlueprintTweaksFixes)),
             new Module("UnlimitedPlanetaryShield", null, null, UnlimitedPlanetaryShield.AlreadyFixed, typeof(UnlimitedPlanetaryShield)),
+            new Module("ThrowAllItems", null, null, ThrowAllItems.AlreadyFixed, typeof(ThrowAllItems)),
         };
 
         void Awake()

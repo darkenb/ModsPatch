@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.14
+
+- New game module **ThrowAllItems** (always on, toggle under `[Modules]`): the game drops at most 500 stacks per throw and silently deletes the rest. With bigger inventory stacks (for example DeliverySlotsTweaks `StackMultiplier`) Delete on a held slot could delete millions of items. Delete now drops one full throw (500 stacks) and puts the rest back in the inventory; other large throws are split so nothing is lost.
+
 ## 1.0.13
 
 - **Multifunction**: updated verified target to `4.0.10` (upstream now also raises the station storage limit in the control panel, `UIControlPanelStationStorage.GetAdditionStorage`; the rest is a recompile; all 5 runtime patches remain valid and unchanged).

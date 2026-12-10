@@ -2,7 +2,7 @@
 
 Fixes for other mods, applied while the game runs. No mod file is changed: removing this mod gives you the plain mods back.
 
-Each mod is patched separately and only when it is installed, and every module (including `UnlimitedPlanetaryShield`) can be toggled under `[Modules]` in `bug.dsp.modspatch.cfg` (all enabled by default). The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found (a warning is logged when the version differs). If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
+Each mod is patched separately and only when it is installed, and every module (including `UnlimitedPlanetaryShield` and `ThrowAllItems`) can be toggled under `[Modules]` in `bug.dsp.modspatch.cfg` (all enabled by default). The fixes are written for the versions listed below, but they are not tied to them: on another version they are applied as long as every patched method is still found (a warning is logged when the version differs). If one is missing, all of that mod's fixes are removed again and the mod runs as it is; if the mod already contains the fixes, nothing is patched. The BepInEx log says which of these happened. Layout and display fixes for these mods are in [BUG_UIFix](https://thunderstore.io/c/dyson-sphere-program/p/BUG/BUG_UIFix/).
 
 This mod contains no files of the mods it fixes; it does not replace or install them. It also includes always-active game patches listed below.
 
@@ -30,6 +30,12 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
 | GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
 | BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
+
+## Throw All Items
+
+- Enabled by default; disable via `[Modules] ThrowAllItems = false` in `bug.dsp.modspatch.cfg`.
+- The game drops at most 500 stacks per throw and silently deletes the rest. With bigger inventory stacks (for example DeliverySlotsTweaks `StackMultiplier`), pressing Delete on a held slot could delete most of it.
+- Delete now drops one full throw (500 stacks, the most the game handles at once) and puts the rest back in the inventory. Press Delete again to drop more. Other large throws are split so nothing is lost.
 
 ## Unlimited Planetary Shield
 
