@@ -7,7 +7,7 @@ using Multifunction_mod.GameModify;
 
 namespace ModsPatch
 {
-    // Multfuntion_mod 4.0.9 (Thunderstore).
+    // Multfuntion_mod 4.0.10 (Thunderstore).
     public static class MultifunctionFixes
     {
         public const string Target = "cn.blacksnipe.dsp.Multfuntion_mod";

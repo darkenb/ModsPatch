@@ -20,7 +20,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | PlanetFinder 1.3.3 | Ocean liquids and gases on every planet, errors on empty stars, negative totals, modded collectors |
 | BuildToolOpt 1.2.0 | Station replace keeps its drones, ships and warpers; refunds after a failed replace; blueprint building swapper |
 | Auxilaryfunction 3.1.2 | Auto-fill only on your own planet and within capacity; hand and logistic slots used; any star fuel |
-| Multifunction 4.0.9 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
+| Multifunction 4.0.10 | Inventory shrink never deletes items; recipe changes undone correctly; handcraft of intermediates |
 | MoreMegaStructure 2.0.4 | Interstellar assembly statistics no longer drop a tick of all statistics |
 | DSPAllPlanetInfo 1.1.14 | Stars no longer stay fully revealed after a panel error |
 | DSPBigInventory 1.0.8 | Loading never deletes items; cells keep their place; research upgrades work again |
@@ -71,7 +71,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 - Auto-fill and "move to unbuilt" also use items in your hand and in the logistics slots.
 - Star fuel can be any fuel the generator accepts.
 
-## Multifunction 4.0.9
+## Multifunction 4.0.10
 
 - Shrinking the inventory never deletes a cell that holds items or a filter; cells keep their row and column. With DSPBigInventory, growing it stays within what fits on screen.
 - Recipe changes are undone correctly, also for recipes added or reordered by other mods.
