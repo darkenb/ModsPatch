@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.14.0")]
-[assembly: AssemblyFileVersion("1.0.14.0")]
-[assembly: AssemblyInformationalVersion("1.0.14")]
+[assembly: AssemblyVersion("1.0.19.0")]
+[assembly: AssemblyFileVersion("1.0.19.0")]
+[assembly: AssemblyInformationalVersion("1.0.19")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.14")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.19")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -35,6 +35,9 @@ namespace ModsPatch
     [BepInDependency(BlueprintTweaksFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("dsp.common-api.CommonAPI", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("dsp.galactic-scale.2", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AstralInventory.Delivery, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AstralVoidTech.Astral, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AstralVoidTech.Void, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.modspatch";
@@ -60,6 +63,7 @@ namespace ModsPatch
             new Module("BlueprintTweaks", BlueprintTweaksFixes.Target, "1.6.13", BlueprintTweaksFixes.AlreadyFixed, typeof(BlueprintTweaksFixes)),
             new Module("UnlimitedPlanetaryShield", null, null, UnlimitedPlanetaryShield.AlreadyFixed, typeof(UnlimitedPlanetaryShield)),
             new Module("ThrowAllItems", null, null, ThrowAllItems.AlreadyFixed, typeof(ThrowAllItems)),
+            new Module("AstralVoidTech", AstralVoidTech.Void, "3.4.26", AstralVoidTech.AlreadyFixed, typeof(AstralVoidTech)),
         };
 
         void Awake()
@@ -71,11 +75,14 @@ namespace ModsPatch
             {
                 ReplicatorPlusFixes.MultiRecipeChain = Config.Bind("ReplicatorPlus", "MultiRecipeChain", true,
                     "Queue across multiple alternative chain recipes and leftover byproducts in a single click (MAX and amount buttons).");
+                if (Config.Bind("Modules", "AstralInventory", true, "Keep DeliverySlotsTweaks player stack sizes with Astral.").Value)
+                    AstralInventory.Attach();
                 foreach (var module in Modules)
                 {
                     var enabled = Config.Bind("Modules", module.Name, true, "Enable " + module.Name + " module (restart required).");
                     if (!enabled.Value) { Log.LogInfo(module.Name + " disabled in config"); continue; }
                     module.Apply();
+                    if (module.Active && module.Name == "Multifunction") AstralForge.Attach();
                 }
             }
             finally
@@ -87,6 +94,8 @@ namespace ModsPatch
 
         void OnDestroy()
         {
+            AstralInventory.Detach();
+            AstralForge.Detach();
             foreach (var module in Modules) module.Unpatch();
         }
     }

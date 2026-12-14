@@ -6,6 +6,10 @@ Each mod is patched separately and only when it is installed, and every module (
 
 This mod contains no files of the mods it fixes; it does not replace or install them. It also includes always-active game patches listed below.
 
+## Astral and DeliverySlotsTweaks
+
+With both mods loaded, the player inventory uses the configured fixed stack size or multiplier. On load, full base-size fragments and a trailing remainder can join an earlier matching stack without moving filtered slots. Item and spray totals are preserved. Disable AstralInventory under Modules to opt out.
+
 ## Works without the fixed mods
 
 Each mod fix works as a patch on its own mod only; you do not need all of these mods. Install BUG_ModsPatch with any of them, all of them or none: the fixes for each installed mod are applied to that mod, the others are skipped, and the log shows each mod as patched, skipped or not installed. Nothing in your game or saves changes for a mod you do not have. Always-active game patches apply directly to the game.

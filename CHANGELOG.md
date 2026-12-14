@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.19
+
+- Bind the inventory limits after DeliverySlotsTweaks initializes its settings in Start. Merge the final partial stack after a series of full base-size fragments.
+
+## 1.0.18
+
+- Keep DeliverySlotsTweaks stack limits in the player inventory with Astral. Recombine full base-size fragments on load without changing filters, quantities or proliferator points.
+
+## 1.0.17
+
+- Apply Multifunction all handcraft to active Astral recipes and their intermediates, including after Astral synchronizes a loaded save. Keep factory tiers and research requirements intact.
+
+## 1.0.16
+
+- When Astral is present, keep retired recipes and factory-only tiers out of the Multifunction handcraft cache.
+
+## 1.0.15
+
+- Give They Come From Void 3.4.26 separate research IDs when used with Astral 1.0.0, so both catalogs load and the technology tree opens.
+
 ## 1.0.14
 
 - New game module **ThrowAllItems** (always on, toggle under `[Modules]`): the game drops at most 500 stacks per throw and silently deletes the rest. With bigger inventory stacks (for example DeliverySlotsTweaks `StackMultiplier`) Delete on a held slot could delete millions of items. Delete now drops one full throw (500 stacks) and puts the rest back in the inventory; other large throws are split so nothing is lost.

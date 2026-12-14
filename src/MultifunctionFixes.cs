@@ -109,6 +109,10 @@ namespace ModsPatch
         sealed class RecipeOrigin { public bool Handcraft; public int TimeSpend, CacheTimeSpend, CacheExtraTimeSpend; }
         static readonly Dictionary<RecipeProto, RecipeOrigin> recipeOrigins = new();
 
+        public static bool CanHandcraft(int id, bool requested, int[] minimum, HashSet<int> retired, bool allowIndustrial = false) =>
+            requested && !(retired?.Contains(id) ?? false) &&
+            (allowIndustrial || minimum == null || id <= 0 || id >= minimum.Length || minimum[id] <= 1);
+
         static RecipeOrigin Origin(RecipeProto recipe)
         {
             if (!recipeOrigins.TryGetValue(recipe, out var origin))
@@ -138,11 +142,22 @@ namespace ModsPatch
         {
             if (LDB.recipes?.dataArray == null || recipeOrigins.Count == 0) return false;
             if (!allHandcraft && !quickProduce && !RecipeModify.recipeModificationsApplied) return false;
+            // Astral replaces its tier table when the catalog changes. Read it once per toggle.
+            int[] minimum = null;
+            HashSet<int> retired = null;
+            if (BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue(AstralVoidTech.Astral, out var mod) && mod.Instance != null)
+            {
+                var plugin = mod.Instance.GetType();
+                var tiers = plugin.Assembly.GetType("ModJoseGenesisTest.TierAccess35B");
+                if (tiers != null) minimum = AccessTools.Field(tiers, "Minimum")?.GetValue(null) as int[];
+                retired = AccessTools.Field(plugin, "RetiredRecipes")?.GetValue(null) as HashSet<int>;
+            }
+            AstralForge.ApplyMode(allHandcraft);
             RecipeModify.recipeModificationsApplied = allHandcraft || quickProduce;
             foreach (RecipeProto recipe in LDB.recipes.dataArray)
             {
                 RecipeOrigin origin = Origin(recipe);
-                recipe.Handcraft = allHandcraft || origin.Handcraft;
+                recipe.Handcraft = CanHandcraft(recipe.ID, allHandcraft || origin.Handcraft, minimum, retired, AstralForge.Enabled);
                 recipe.TimeSpend = quickProduce ? RecipeModify.QuickProduceTimeSpend : origin.TimeSpend;
                 RecipeExecuteData data = RecipeModify.GetRecipeExecuteData(recipe);
                 if (data == null || origin.CacheTimeSpend <= 0) continue;
@@ -158,7 +173,7 @@ namespace ModsPatch
 
         // The game links handcraft recipes into ItemProto.handcraft* at load; an existing preferred path is kept
         // (a new main-product path could make loops like salt -> chlorine -> salt).
-        static void RebuildHandcraftCache()
+        internal static void RebuildHandcraftCache()
         {
             if (LDB.items?.dataArray == null || LDB.recipes?.dataArray == null) return;
             foreach (ItemProto item in LDB.items.dataArray)
