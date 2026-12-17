@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.20
+
+- New StorageSnapshotSize module: no more "Index was outside the bounds of the array" from `UIStorageGrid.TakeSnapshot` when the inventory has grown, for example at the start of a new game.
+- Astral: read Galactic Scale's ForceRare setting without a HarmonyX "Could not find field" warning on every read.
+
 ## 1.0.19
 
 - Bind the inventory limits after DeliverySlotsTweaks initializes its settings in Start. Merge the final partial stack after a series of full base-size fragments.

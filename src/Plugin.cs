@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.19.0")]
-[assembly: AssemblyFileVersion("1.0.19.0")]
-[assembly: AssemblyInformationalVersion("1.0.19")]
+[assembly: AssemblyVersion("1.0.20.0")]
+[assembly: AssemblyFileVersion("1.0.20.0")]
+[assembly: AssemblyInformationalVersion("1.0.20")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.19")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.20")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -63,6 +63,7 @@ namespace ModsPatch
             new Module("BlueprintTweaks", BlueprintTweaksFixes.Target, "1.6.13", BlueprintTweaksFixes.AlreadyFixed, typeof(BlueprintTweaksFixes)),
             new Module("UnlimitedPlanetaryShield", null, null, UnlimitedPlanetaryShield.AlreadyFixed, typeof(UnlimitedPlanetaryShield)),
             new Module("ThrowAllItems", null, null, ThrowAllItems.AlreadyFixed, typeof(ThrowAllItems)),
+            new Module("StorageSnapshotSize", null, null, StorageSnapshotSize.AlreadyFixed, typeof(StorageSnapshotSize)),
             new Module("AstralVoidTech", AstralVoidTech.Void, "3.4.26", AstralVoidTech.AlreadyFixed, typeof(AstralVoidTech)),
         };
 
@@ -77,6 +78,8 @@ namespace ModsPatch
                     "Queue across multiple alternative chain recipes and leftover byproducts in a single click (MAX and amount buttons).");
                 if (Config.Bind("Modules", "AstralInventory", true, "Keep DeliverySlotsTweaks player stack sizes with Astral.").Value)
                     AstralInventory.Attach();
+                if (Config.Bind("Modules", "AstralForceRare", true, "Read Astral's GalacticScale ForceRare setting without a HarmonyX warning on every read.").Value)
+                    AstralForceRare.Attach();
                 foreach (var module in Modules)
                 {
                     var enabled = Config.Bind("Modules", module.Name, true, "Enable " + module.Name + " module (restart required).");
@@ -95,6 +98,7 @@ namespace ModsPatch
         void OnDestroy()
         {
             AstralInventory.Detach();
+            AstralForceRare.Detach();
             AstralForge.Detach();
             foreach (var module in Modules) module.Unpatch();
         }
