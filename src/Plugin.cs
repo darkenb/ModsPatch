@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.20.0")]
-[assembly: AssemblyFileVersion("1.0.20.0")]
-[assembly: AssemblyInformationalVersion("1.0.20")]
+[assembly: AssemblyVersion("1.0.21.0")]
+[assembly: AssemblyFileVersion("1.0.21.0")]
+[assembly: AssemblyInformationalVersion("1.0.21")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.20")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.21")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -38,6 +38,10 @@ namespace ModsPatch
     [BepInDependency(AstralInventory.Delivery, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(AstralVoidTech.Astral, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(AstralVoidTech.Void, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AutoSorterFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(BigMechaStorageFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(ModSaveFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AutoLogisticsDroneSetupFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.modspatch";
@@ -65,6 +69,10 @@ namespace ModsPatch
             new Module("ThrowAllItems", null, null, ThrowAllItems.AlreadyFixed, typeof(ThrowAllItems)),
             new Module("StorageSnapshotSize", null, null, StorageSnapshotSize.AlreadyFixed, typeof(StorageSnapshotSize)),
             new Module("AstralVoidTech", AstralVoidTech.Void, "3.4.26", AstralVoidTech.AlreadyFixed, typeof(AstralVoidTech)),
+            new Module("AutoSorter", AutoSorterFixes.Target, "1.2.12", AutoSorterFixes.AlreadyFixed, typeof(AutoSorterFixes)),
+            new Module("BigMechaStorage", BigMechaStorageFixes.Target, "1.0.6", BigMechaStorageFixes.AlreadyFixed, typeof(BigMechaStorageFixes)),
+            new Module("ModSave", ModSaveFixes.Target, "1.2.2", ModSaveFixes.AlreadyFixed, typeof(ModSaveFixes)),
+            new Module("AutoLogisticsDroneSetup", AutoLogisticsDroneSetupFixes.Target, "1.8.1", AutoLogisticsDroneSetupFixes.AlreadyFixed, typeof(AutoLogisticsDroneSetupFixes)),
         };
 
         void Awake()

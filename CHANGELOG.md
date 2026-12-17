@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.21
+
+- New DSPAutoSorter 1.2.12 module: opening the mecha window (C) no longer throws a NullReferenceException. The fuel chamber sort still runs.
+- New DSPBigMechaStorage 1.0.6 module: loading a save no longer replaces the mecha's fuel chamber and warp storage with empty ones. The loaded items are kept and the storage is only grown.
+- New DSP Mod Save 1.2.2 module: mod save data is written to a temporary file and swapped in when complete. A failed save keeps the previous `.moddsv` instead of cutting it short.
+- New AutoLogisticsDroneSetup 1.8.1 module: a new station or dispenser only takes the drones, vessels and bots it is missing; ones already in it are kept.
+
 ## 1.0.20
 
 - New StorageSnapshotSize module: no more "Index was outside the bounds of the array" from `UIStorageGrid.TakeSnapshot` when the inventory has grown, for example at the start of a new game.

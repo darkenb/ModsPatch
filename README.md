@@ -34,6 +34,10 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | LSTM 0.9.6 | Traffic log station filters pick the right side; removed or rebuilt stations no longer break the log window |
 | DSPReplicatorPlus 0.0.3 | "To head" no longer stops the replicator queue; MAX adds the real most; single-click multi-round chaining across alternative recipes |
 | Rebind Build Bar 1.0.7 | Rotating the camera no longer empties build bar slots |
+| DSPAutoSorter 1.2.12 | Opening the mecha window (C) no longer throws an error; the fuel chamber sort still runs |
+| DSPBigMechaStorage 1.0.6 | Loading a save no longer empties the mecha's fuel chamber and warp storage |
+| DSP Mod Save 1.2.2 | A failed save no longer cuts the `.moddsv` file short: it is written to a temporary file first, the previous file is kept on error |
+| AutoLogisticsDroneSetup 1.8.1 | A new station or dispenser only gets the drones, vessels and bots it is missing; ones already in it are no longer overwritten and lost |
 | GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
 | BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
 

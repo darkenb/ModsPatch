@@ -32,9 +32,12 @@
     <Reference Include="$(PluginsPath)\hetima-LSTM\LSTM.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\appuns-DSPReplicatorPlus\DSPReplicatorPLus.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\kremnev8-RebindBuildBar\RebindBuildBar.dll" Private="false" Publicize="true" />
+    <Reference Include="$(PluginsPath)\appuns-DSPAutoSorter\DSPAutoSorter.dll" Private="false" Publicize="true" />
+    <Reference Include="$(PluginsPath)\appuns-DSPBigMechaStorage\DSPBigMechaStorage.dll" Private="false" Publicize="true" />
+    <Reference Include="$(PluginsPath)\IlldariFairlight-AutoLogisticsDroneSetup\AutoLogisticsDroneSetup.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\kremnev8-BlueprintTweaks\BlueprintTweaks.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\nebula-NebulaMultiplayerModApi\NebulaAPI.dll" Private="false" />
-    <Reference Include="$(PluginsPath)\CommonAPI-DSPModSave\DSPModSave.dll" Private="false" />
+    <Reference Include="$(PluginsPath)\CommonAPI-DSPModSave\DSPModSave.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\CommonAPI-CommonAPI\CommonAPI.dll" Private="false" />
   </ItemGroup>
 </Project>
