@@ -35,6 +35,7 @@
     <Reference Include="$(PluginsPath)\appuns-DSPAutoSorter\DSPAutoSorter.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\appuns-DSPBigMechaStorage\DSPBigMechaStorage.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\IlldariFairlight-AutoLogisticsDroneSetup\AutoLogisticsDroneSetup.dll" Private="false" Publicize="true" />
+    <Reference Include="$(PluginsPath)\appuns-DSPMultiDistributor\DSPMultiDistributor.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\kremnev8-BlueprintTweaks\BlueprintTweaks.dll" Private="false" Publicize="true" />
     <Reference Include="$(PluginsPath)\nebula-NebulaMultiplayerModApi\NebulaAPI.dll" Private="false" />
     <Reference Include="$(PluginsPath)\CommonAPI-DSPModSave\DSPModSave.dll" Private="false" Publicize="true" />

@@ -7,16 +7,16 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyVersion("1.0.21.0")]
-[assembly: AssemblyFileVersion("1.0.21.0")]
-[assembly: AssemblyInformationalVersion("1.0.21")]
+[assembly: AssemblyVersion("1.0.22.0")]
+[assembly: AssemblyFileVersion("1.0.22.0")]
+[assembly: AssemblyInformationalVersion("1.0.22")]
 
 namespace ModsPatch
 {
     // Fixes for other mods, applied to their original Thunderstore releases at runtime. No mod file is changed.
     // Each target mod is one module: it is patched completely or not at all, only when enabled in config and installed.
     // Game modules (guid == null) apply when enabled in config.
-    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.21")]
+    [BepInPlugin(Guid, "BUG_ModsPatch", "1.0.22")]
     [BepInDependency(UXAssistFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(LaserClearingFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(PlanetFinderFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
@@ -42,6 +42,7 @@ namespace ModsPatch
     [BepInDependency(BigMechaStorageFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(ModSaveFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(AutoLogisticsDroneSetupFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(MultiDistributorFixes.Target, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.modspatch";
@@ -73,6 +74,7 @@ namespace ModsPatch
             new Module("BigMechaStorage", BigMechaStorageFixes.Target, "1.0.6", BigMechaStorageFixes.AlreadyFixed, typeof(BigMechaStorageFixes)),
             new Module("ModSave", ModSaveFixes.Target, "1.2.2", ModSaveFixes.AlreadyFixed, typeof(ModSaveFixes)),
             new Module("AutoLogisticsDroneSetup", AutoLogisticsDroneSetupFixes.Target, "1.8.1", AutoLogisticsDroneSetupFixes.AlreadyFixed, typeof(AutoLogisticsDroneSetupFixes)),
+            new Module("MultiDistributor", MultiDistributorFixes.Target, "0.0.3", MultiDistributorFixes.AlreadyFixed, typeof(MultiDistributorFixes)),
         };
 
         void Awake()

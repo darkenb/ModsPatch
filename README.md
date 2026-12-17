@@ -37,6 +37,7 @@ Each mod fix works as a patch on its own mod only; you do not need all of these 
 | DSPAutoSorter 1.2.12 | Opening the mecha window (C) no longer throws an error; the fuel chamber sort still runs |
 | DSPBigMechaStorage 1.0.6 | Loading a save no longer empties the mecha's fuel chamber and warp storage |
 | DSP Mod Save 1.2.2 | A failed save no longer cuts the `.moddsv` file short: it is written to a temporary file first, the previous file is kept on error |
+| DSPMultiDistributor 0.0.3 | Closing a distributor window in the star map no longer throws an error; pairs are no longer added again on every refresh; the game no longer drops slot-filter pairs and recalls their bots when a partner distributor changes |
 | AutoLogisticsDroneSetup 1.8.1 | A new station or dispenser only gets the drones, vessels and bots it is missing; ones already in it are no longer overwritten and lost |
 | GenesisBook 3.2.3 | Smart downgrade of Re-composing Assemblers and Negentropy Smelters back to the tier-1 building matching their recipe |
 | BlueprintTweaks 1.6.13 | Blueprint inspector building picker swaps across same-footprint facility families and one-way upgrade links |
