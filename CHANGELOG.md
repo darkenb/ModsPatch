@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.23
+
+- LaserClearing skips beams blocked by the planet, stops on disable and retires abandoned mining beams after loading.
+
 ## 1.0.22
 
 - New DSPMultiDistributor 0.0.3 module: closing a distributor window in the star map no longer throws a NullReferenceException; each pair is added once instead of on every refresh; the game's own rematch now also accepts slot filters, so these pairs are no longer dropped and their bots recalled when a partner distributor is built, removed or changed. Soil pile is never paired. BUG_DeliveryItemChain 1.0.6 hooks this check for chain items.

@@ -27,10 +27,10 @@ namespace ModsPatch
         static bool GameTick(PlayerAction_Mine __0)
         {
             PlayerAction_Mine __instance = __0;
-            if (!LocalLaser_Patch.Enable) return false;
+            if (!LocalLaser_Patch.Enable) { if (laserIds.Count != 0) ClearAll(); return false; }
             PlanetFactory factory = __instance.player.factory;
             if (factory == null) { ClearAll(); return false; }
-            if (!ReferenceEquals(ownerFactory, factory)) ClearAll();
+            if (!ReferenceEquals(ownerFactory, factory) || !ReferenceEquals(ownerSkillSystem, GameMain.data.spaceSector.skillSystem)) ClearAll();
             if (!LocalLaser_Patch.CheckPlayerInventorySpace())
             {
                 ClearAll();
@@ -106,6 +106,41 @@ namespace ModsPatch
             return false;
         }
 
+        // SkillSystem serializes continuous beams, but the per-session owner map is not saved.
+        [HarmonyPostfix, HarmonyPatch(typeof(SkillSystem), "Import")]
+        static void AfterImport(SkillSystem __instance)
+        {
+            var pool = __instance.localLaserContinuous;
+            if (pool?.buffer == null) return;
+            for (int i = 1; i < pool.cursor; i++)
+            {
+                ref var beam = ref pool.buffer[i];
+                if (beam.id != i || beam.fade <= 0 || beam.hitIndex != 4 ||
+                    beam.mask != ETargetTypeMask.NotPlayer || beam.target.type != ETargetType.Vegetable ||
+                    beam.caster.id != 0 || (int)beam.caster.type != 0) continue;
+                // Hit particles are serialized too. Let Stop expire the linked effect.
+                beam.sfxId = 0;
+                var hits = __instance.hitEffects?[beam.hitIndex];
+                if (hits?.buffer == null || beam.hitId >= hits.cursor || beam.hitId >= hits.buffer.Length ||
+                    (beam.hitId > 0 && hits.buffer[beam.hitId].astroId != beam.astroId)) beam.hitId = 0;
+                beam.Stop(__instance);
+            }
+        }
+
+        static Vector3 PlantPoint(ref VegeData plant) =>
+            plant.pos + plant.pos.normalized * SkillSystem.RoughHeightByModelIndex[plant.modelIndex] * 0.5f;
+
+        // Match LocalLaserContinuous.TickSkillLogic. A blocked beam never deals
+        // damage and otherwise stays attached forever with very large ranges.
+        static bool Blocked(Vector3 start, Vector3 end)
+        {
+            Vector3 direction = end - start, center = Vector3.zero;
+            float distance = direction.magnitude;
+            if (distance < 0.0001f) return true;
+            direction /= distance;
+            return Phys.RayCastSphere(ref start, ref direction, distance, ref center, 198.5f, out RCHCPU hit);
+        }
+
         static int StartLaser(PlanetFactory factory, int vegeId, Vector3 beginPos)
         {
             ownerSkillSystem = GameMain.data.spaceSector.skillSystem;
@@ -114,7 +149,7 @@ namespace ModsPatch
             ptr.Start();
             ptr.astroId = factory.planetId;
             ptr.hitIndex = 4;
-            ptr.beginPos = vegeData.pos + vegeData.pos.normalized * SkillSystem.RoughHeightByModelIndex[vegeData.modelIndex] * 0.5f;
+            ptr.beginPos = PlantPoint(ref vegeData);
             ptr.endPos = beginPos;
             ptr.target.type = ETargetType.Vegetable;
             ptr.target.id = vegeId;
@@ -140,10 +175,10 @@ namespace ModsPatch
             ptr.endPos = beginPos;
             if (vegeId <= 0 || vegeId >= factory.vegePool.Length) { ptr.Stop(ownerSkillSystem); return false; }
             ref VegeData vegeData = ref factory.vegePool[vegeId];
-            if (vegeData.id == 0) { ptr.Stop(ownerSkillSystem); return false; }
-            ptr.beginPos = vegeData.pos + vegeData.pos.normalized * SkillSystem.RoughHeightByModelIndex[vegeData.modelIndex] * 0.5f;
+            if (vegeData.id != vegeId) { ptr.Stop(ownerSkillSystem); return false; }
+            ptr.beginPos = PlantPoint(ref vegeData);
             // Range from the plant itself (the old check compared the laser end with the mecha, always in range).
-            if (Vector3.SqrMagnitude(vegeData.pos - beginPos) > LocalLaser_Patch.Range * LocalLaser_Patch.Range) { ptr.Stop(ownerSkillSystem); return false; }
+            if (Blocked(ptr.beginPos, beginPos) || Vector3.SqrMagnitude(vegeData.pos - beginPos) > LocalLaser_Patch.Range * LocalLaser_Patch.Range) { ptr.Stop(ownerSkillSystem); return false; }
             mecha.QueryEnergy(LocalLaser_Patch.MiningPower, out double energyConsumed, out float energyRatio);
             mecha.coreEnergy -= energyConsumed;
             mecha.MarkEnergyChange(5, -energyConsumed);
@@ -176,7 +211,7 @@ namespace ModsPatch
                     VegeProto proto = LDB.veges.Select(vege.protoId);
                     if (proto == null || (LocalLaser_Patch.DropOnly && (proto.MiningItem == null || proto.MiningItem.Length == 0))) continue;
                     float dist = Vector3.SqrMagnitude(vege.pos - centerPos);
-                    if (dist < minDist) { result = vegeId; minDist = dist; }
+                    if (dist < minDist && !Blocked(PlantPoint(ref vege), centerPos)) { result = vegeId; minDist = dist; }
                 }
             }
             hash.ClearActiveBuckets();
@@ -188,3 +223,4 @@ namespace ModsPatch
         static bool NoButton() => UI_Patch.enableButton != null;
     }
 }
+
